@@ -11,7 +11,7 @@ Tutto è scritto in JavaScript puro, senza librerie e senza passaggi di build.
 ## Cosa si vede
 
 - **La pista**, generata a caso da un seed: un cerchio deformato con alcune armoniche, scartando le forme con curve troppo strette.
-- **Le auto**: quella in testa è arancione e mostra i suoi sette raggi, che passano dal giallo al rosso quando il muro si avvicina. Le auto eliminate restano dove si sono fermate.
+- **Le auto**: quella in testa è gialla e mostra i suoi sette raggi, che diventano rossi quando il muro si avvicina. Le auto eliminate restano dove si sono fermate.
 - **Il cervello dell'auto in testa**: la rete neurale disegnata in tempo reale, con i valori dei sensori a sinistra e i comandi (sterzo e gas) a destra. Il colore dei collegamenti è il segno del peso, lo spessore è la sua forza.
 - **Il grafico dei progressi**: distanza migliore e media della popolazione per ogni generazione, in giri di pista.
 

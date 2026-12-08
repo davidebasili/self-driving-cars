@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Auto che imparano a guidare | Davide Basili</title>
 <meta name="description" content="Una popolazione di auto con sensori e una piccola rete neurale impara a guidare su una pista generata a caso, per selezione naturale. JavaScript puro, nessuna libreria.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232c2b29'/%3E%3Crect x='9' y='12' width='14' height='8' rx='2' fill='%23ff6b1a'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314171c'/%3E%3Crect x='9' y='12' width='14' height='8' rx='2' fill='%23ffd400'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,8 +15,9 @@
   <a class="nav-link" href="https://github.com/davidebasili/self-driving-cars" target="_blank" rel="noopener">Codice su GitHub</a>
 </nav>
 
+<div class="flag" aria-hidden="true"></div>
 <header class="hero">
-  <p class="kicker">Neuroevoluzione in JavaScript puro</p>
+  <p class="kicker"><span class="live">In diretta</span>Neuroevoluzione in JavaScript puro</p>
   <h1>Auto che imparano a guidare da sole</h1>
   <p class="lead">Nessuno spiega alle auto come si guida. Ognuna ha sette sensori e una piccola rete neurale con pesi casuali. Quelle che arrivano più lontano vengono copiate, con piccole modifiche, nella generazione successiva. Dopo qualche generazione completano il giro senza toccare i muri.</p>
 </header>
@@ -65,14 +66,14 @@
   <aside class="side">
     <section class="card stats" aria-label="Statistiche">
       <div class="stat"><span class="stat-k">In gara</span><span class="stat-v mono" id="alive">0</span></div>
-      <div class="stat"><span class="stat-k">Giri dell'auto in testa</span><span class="stat-v mono" id="leader-laps">0</span></div>
+      <div class="stat"><span class="stat-k">Giri in testa</span><span class="stat-v mono" id="leader-laps">0</span></div>
       <div class="stat"><span class="stat-k">Record</span><span class="stat-v mono" id="record">0</span></div>
-      <div class="stat"><span class="stat-k">Primo giro completo</span><span class="stat-v mono" id="first-lap">non ancora</span></div>
+      <div class="stat"><span class="stat-k">Primo giro</span><span class="stat-v mono" id="first-lap">non ancora</span></div>
     </section>
 
     <section class="card" aria-labelledby="net-title">
       <h2 id="net-title">Il cervello dell'auto in testa</h2>
-      <p class="hint">A sinistra i sensori, a destra i comandi. Arancio = valore positivo, blu = negativo. Lo spessore delle linee è la forza del collegamento.</p>
+      <p class="hint">A sinistra i sensori, a destra i comandi. Giallo = valore positivo, azzurro = negativo. Lo spessore delle linee è la forza del collegamento.</p>
       <div class="net-wrap"><canvas id="net" aria-label="Rete neurale dell'auto in testa"></canvas></div>
     </section>
 

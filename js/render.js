@@ -4,19 +4,20 @@ import { WORLD } from './track.js';
 import { SENSOR_ANGLES, RAY } from './sim.js';
 
 export const C = {
-  paper: '#f2ede3',
-  gridLine: '#e2dacb',
-  ink: '#1e1c19',
-  inkSoft: '#6f6a61',
-  asphalt: '#2c2b29',
-  asphaltEdge: '#3a3835',
-  kerbRed: '#c8402a',
-  kerbWhite: '#f6f1e7',
-  car: '#e9dfcb',
-  leader: '#ff6b1a',
-  dead: '#9c968b',
-  pos: '#e0561f',
-  neg: '#2f6db5',
+  grassA: '#1f4a33',
+  grassB: '#23523a',
+  gridLine: '#2a313b',
+  ink: '#eef1f5',
+  inkSoft: '#8b95a3',
+  card: '#161a20',
+  asphalt: '#3b3f46',
+  kerbRed: '#e0342b',
+  kerbWhite: '#f4f4f0',
+  car: '#f1f3f6',
+  leader: '#ffd400',
+  dead: '#ff5a4e',
+  pos: '#ffd400',
+  neg: '#3ec5f0',
 };
 
 export function fitCanvas(canvas, cssW, cssH) {
@@ -35,14 +36,23 @@ export function renderTrackLayer(track) {
   c.width = WORLD.w * S; c.height = WORLD.h * S;
   const ctx = c.getContext('2d');
   ctx.scale(S, S);
-  ctx.fillStyle = C.paper;
+  // prato tagliato a strisce
+  ctx.fillStyle = C.grassA;
   ctx.fillRect(0, 0, WORLD.w, WORLD.h);
-  ctx.strokeStyle = C.gridLine;
-  ctx.lineWidth = 1;
-  for (let x = 0; x <= WORLD.w; x += 20) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, WORLD.h); ctx.stroke(); }
-  for (let y = 0; y <= WORLD.h; y += 20) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(WORLD.w, y + 0.5); ctx.stroke(); }
+  ctx.fillStyle = C.grassB;
+  for (let x = 0; x < WORLD.w; x += 80) ctx.fillRect(x, 0, 40, WORLD.h);
+  const vg = ctx.createRadialGradient(WORLD.w / 2, WORLD.h / 2, 120, WORLD.w / 2, WORLD.h / 2, WORLD.w * 0.65);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(0,0,0,0.35)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, WORLD.w, WORLD.h);
 
   ctx.lineJoin = 'round';
+  // ombra della pista
+  track.tracePath(ctx);
+  ctx.lineWidth = track.width + 22;
+  ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+  ctx.stroke();
   // cordoli bianchi e rossi
   track.tracePath(ctx);
   ctx.lineWidth = track.width + 8;
@@ -59,7 +69,7 @@ export function renderTrackLayer(track) {
   // linea di mezzeria
   ctx.lineWidth = 1.2;
   ctx.setLineDash([10, 14]);
-  ctx.strokeStyle = 'rgba(246,241,231,0.22)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
   ctx.stroke();
   ctx.setLineDash([]);
   return c;
@@ -75,7 +85,7 @@ function carShape(ctx, car, fill, stroke) {
   ctx.fill();
   if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
   // parabrezza
-  ctx.fillStyle = 'rgba(30,28,25,0.55)';
+  ctx.fillStyle = 'rgba(20,22,26,0.6)';
   ctx.fillRect(1.5, -3, 3, 6);
   ctx.restore();
 }
@@ -102,13 +112,13 @@ export function drawWorld(ctx, view, layer, pop, leader, opts) {
   ctx.drawImage(layer, 0, 0, WORLD.w, WORLD.h);
 
   // auto eliminate
-  ctx.globalAlpha = 0.7;
+  ctx.globalAlpha = 0.55;
   for (const c of pop.cars) if (!c.alive) deadShape(ctx, c);
   ctx.globalAlpha = 1;
 
   // sensori di tutte le auto (opzionale)
   if (opts.allSensors) {
-    ctx.strokeStyle = 'rgba(255,190,120,0.18)';
+    ctx.strokeStyle = 'rgba(255,212,0,0.16)';
     ctx.lineWidth = 0.8;
     ctx.beginPath();
     for (const c of pop.cars) {
@@ -129,7 +139,7 @@ export function drawWorld(ctx, view, layer, pop, leader, opts) {
 
   // scia del leader
   if (opts.trail && opts.trail.length > 1) {
-    ctx.strokeStyle = 'rgba(255,107,26,0.55)';
+    ctx.strokeStyle = 'rgba(255,212,0,0.6)';
     ctx.lineWidth = 2;
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -153,16 +163,16 @@ export function drawWorld(ctx, view, layer, pop, leader, opts) {
       }
     }
     // alone
-    ctx.fillStyle = 'rgba(255,107,26,0.18)';
+    ctx.fillStyle = 'rgba(255,212,0,0.22)';
     ctx.beginPath(); ctx.arc(leader.x, leader.y, 16, 0, Math.PI * 2); ctx.fill();
-    carShape(ctx, leader, C.leader, '#fff4e8');
+    carShape(ctx, leader, C.leader, '#14171c');
   }
   ctx.restore();
 }
 
 export function sensorColor(t, alpha) {
-  // da giallo sabbia (lontano) a rosso (vicino)
-  const r = Math.round(240 + 15 * t), g = Math.round(205 - 165 * t), b = Math.round(120 - 90 * t);
+  // da giallo (lontano) a rosso (vicino)
+  const r = 255, g = Math.round(225 - 180 * t), b = Math.round(60 - 20 * t);
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
@@ -182,7 +192,7 @@ export function drawNetwork(ctx, w, h, brain) {
       for (let j = 0; j < sizes[l + 1]; j++) {
         const wgt = brain.weight(l, i, j);
         const a = Math.min(1, Math.abs(wgt) / 2.2);
-        ctx.strokeStyle = wgt > 0 ? `rgba(224,86,31,${0.08 + a * 0.7})` : `rgba(47,109,181,${0.08 + a * 0.7})`;
+        ctx.strokeStyle = wgt > 0 ? `rgba(255,212,0,${0.06 + a * 0.75})` : `rgba(62,197,240,${0.06 + a * 0.75})`;
         ctx.lineWidth = 0.4 + a * 2;
         ctx.beginPath();
         ctx.moveTo(colX[l], nodeY(l, i));
@@ -198,7 +208,7 @@ export function drawNetwork(ctx, w, h, brain) {
       const x = colX[l], y = nodeY(l, i);
       const r = l === 1 ? 6 : 7;
       ctx.fillStyle = activationColor(v);
-      ctx.strokeStyle = C.ink;
+      ctx.strokeStyle = '#5b6573';
       ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = C.ink;
@@ -214,10 +224,10 @@ export function drawNetwork(ctx, w, h, brain) {
 }
 
 function activationColor(v) {
-  // -1 blu, 0 carta, +1 arancio
+  // -1 azzurro, 0 scuro, +1 giallo
   const t = Math.max(-1, Math.min(1, v));
-  const base = [242, 237, 227];
-  const tgt = t >= 0 ? [224, 86, 31] : [47, 109, 181];
+  const base = [22, 26, 32];
+  const tgt = t >= 0 ? [255, 212, 0] : [62, 197, 240];
   const k = Math.abs(t);
   const c = base.map((b, i) => Math.round(b + (tgt[i] - b) * k));
   return `rgb(${c[0]},${c[1]},${c[2]})`;
@@ -259,6 +269,6 @@ export function drawChart(ctx, w, h, history) {
     ctx.stroke();
     if (history.length === 1) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(X(0), Y(history[0][key]), 3, 0, 7); ctx.fill(); }
   };
-  line('avg', C.neg, 1.6);
-  line('best', C.pos, 2.2);
+  line('avg', C.neg, 1.8);
+  line('best', C.pos, 2.6);
 }
