@@ -17,27 +17,38 @@
 
 <div class="flag" aria-hidden="true"></div>
 <header class="hero">
-  <p class="kicker"><span class="live">In diretta</span>Neuroevoluzione in JavaScript puro</p>
-  <h1>Auto che imparano a guidare da sole</h1>
+  <div class="hero-title">
+    <p class="kicker"><span class="live">In diretta</span>Neuroevoluzione in JavaScript puro</p>
+    <h1>Auto che imparano a guidare da sole</h1>
+  </div>
   <p class="lead">Nessuno spiega alle auto come si guida. Ognuna ha sette sensori e una piccola rete neurale con pesi casuali. Quelle che arrivano più lontano vengono copiate, con piccole modifiche, nella generazione successiva. Dopo qualche generazione completano il giro senza toccare i muri.</p>
 </header>
 
-<main class="layout">
-  <section class="stage card" aria-label="Simulazione">
-    <div class="stage-head">
-      <div class="gen">
-        <span class="gen-label">Generazione</span>
-        <span class="gen-num mono" id="gen">1</span>
-      </div>
-      <div class="timer" aria-hidden="true"><span id="timer-bar"></span></div>
-      <span class="mono small dim" id="timer-text">0 / 30 s</span>
-    </div>
-
-    <div class="canvas-wrap" id="canvas-wrap">
+<main>
+  <section class="broadcast" aria-label="Simulazione">
+    <div class="screen" id="canvas-wrap">
       <canvas id="world" aria-label="Pista vista dall'alto con le auto in movimento"></canvas>
+
+      <div class="hud-top">
+        <div class="gen">
+          <span class="gen-label">Gen.</span>
+          <span class="gen-num mono" id="gen">1</span>
+        </div>
+        <div class="timer-box">
+          <div class="timer" aria-hidden="true"><span id="timer-bar"></span></div>
+          <span class="mono timer-text" id="timer-text">0 / 30 s</span>
+        </div>
+      </div>
+
+      <ol class="tower" aria-label="Statistiche">
+        <li><span class="stat-k">In gara</span><span class="stat-v mono" id="alive">0</span></li>
+        <li><span class="stat-k">Giri in testa</span><span class="stat-v mono" id="leader-laps">0</span></li>
+        <li class="hl"><span class="stat-k">Record</span><span class="stat-v mono" id="record">0</span></li>
+        <li><span class="stat-k">Primo giro</span><span class="stat-v mono" id="first-lap">non ancora</span></li>
+      </ol>
     </div>
 
-    <div class="controls">
+    <div class="bar">
       <div class="ctrl-group">
         <button class="btn primary" id="play" type="button">Pausa</button>
         <div class="seg" role="group" aria-label="Velocità della simulazione">
@@ -58,33 +69,26 @@
       <li><span class="sw sw-leader"></span>Auto in testa, con i suoi sensori</li>
       <li><span class="sw sw-car"></span>Altre auto ancora in gara</li>
       <li><span class="sw sw-dead"></span>Eliminate: hanno toccato il muro o si sono fermate</li>
-      <li><span class="sw sw-ray"></span>Raggio del sensore: giallo se il muro è lontano, rosso se è vicino</li>
+      <li><span class="sw sw-ray"></span>Sensore: giallo se il muro è lontano, rosso se è vicino</li>
       <li><span class="sw sw-trail"></span>Percorso recente dell'auto in testa</li>
     </ul>
   </section>
 
-  <aside class="side">
-    <section class="card stats" aria-label="Statistiche">
-      <div class="stat"><span class="stat-k">In gara</span><span class="stat-v mono" id="alive">0</span></div>
-      <div class="stat"><span class="stat-k">Giri in testa</span><span class="stat-v mono" id="leader-laps">0</span></div>
-      <div class="stat"><span class="stat-k">Record</span><span class="stat-v mono" id="record">0</span></div>
-      <div class="stat"><span class="stat-k">Primo giro</span><span class="stat-v mono" id="first-lap">non ancora</span></div>
-    </section>
-
-    <section class="card" aria-labelledby="net-title">
+  <section class="telemetry" aria-label="Telemetria">
+    <div class="panel panel-net">
       <h2 id="net-title">Il cervello dell'auto in testa</h2>
       <p class="hint">A sinistra i sensori, a destra i comandi. Giallo = valore positivo, azzurro = negativo. Lo spessore delle linee è la forza del collegamento.</p>
-      <div class="net-wrap"><canvas id="net" aria-label="Rete neurale dell'auto in testa"></canvas></div>
-    </section>
+      <div class="net-wrap"><canvas id="net" aria-labelledby="net-title"></canvas></div>
+    </div>
 
-    <section class="card" aria-labelledby="chart-title">
+    <div class="panel">
       <h2 id="chart-title">Progressi per generazione</h2>
-      <p class="hint"><span class="key key-best"></span>migliore <span class="key key-avg"></span>media della popolazione. Asse verticale in giri di pista.</p>
-      <div class="chart-wrap"><canvas id="chart" aria-label="Grafico della distanza percorsa per generazione"></canvas></div>
-    </section>
+      <p class="hint"><span class="key key-best"></span>migliore <span class="key key-avg"></span>media della popolazione, in giri di pista</p>
+      <div class="chart-wrap"><canvas id="chart" aria-labelledby="chart-title"></canvas></div>
+    </div>
 
-    <details class="card params">
-      <summary>Parametri</summary>
+    <div class="panel params">
+      <h2>Parametri</h2>
       <label class="row">Auto per generazione
         <select id="opt-size">
           <option value="60">60</option>
@@ -107,8 +111,8 @@
       <label class="row check"><input type="checkbox" id="opt-spread" checked> Partenze sparse lungo la pista</label>
       <label class="row check"><input type="checkbox" id="opt-sensors"> Mostra i sensori di tutte le auto</label>
       <p class="hint">Numero di auto, neuroni e partenze si applicano quando ricominci da zero. La mutazione vale dalla generazione successiva.</p>
-    </details>
-  </aside>
+    </div>
+  </section>
 </main>
 
 <section class="how">

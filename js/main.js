@@ -46,17 +46,26 @@ function resetAll() {
 
 function resize() {
   const wrap = $('canvas-wrap');
-  const w = wrap.clientWidth;
+  const parent = wrap.parentElement;
+  const cs = getComputedStyle(parent);
+  const avail = parent.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  // la pista non deve superare circa tre quarti dell'altezza della finestra
+  const maxW = Math.max(320, window.innerHeight * 0.78) * (WORLD.w / WORLD.h);
+  const w = Math.floor(Math.min(avail, maxW));
+  wrap.style.width = w + 'px';
   const h = Math.round(w * (WORLD.h / WORLD.w));
-  wrap.style.height = h + 'px';
   worldCtx = fitCanvas($('world'), w, h);
   $('world').style.height = h + 'px';
   view = { scale: w / WORLD.w, ox: 0, oy: 0 };
 
-  for (const [id, key, ratio] of [['net', 'net', 0.72], ['chart', 'chart', 0.5]]) {
+  let netH = 0;
+  for (const [id, key, ratio] of [['net', 'net', 0.6], ['chart', 'chart', 0.62]]) {
     const cv = $(id);
     const cw = cv.parentElement.clientWidth;
-    const ch = Math.round(cw * ratio);
+    let ch = Math.round(cw * ratio);
+    if (key === 'net') netH = ch;
+    else if (window.innerWidth > 1020) ch = netH; // stessa altezza quando sono affiancati
+    else ch = Math.min(ch, 300);
     cv.style.height = ch + 'px';
     const ctx = fitCanvas(cv, cw, ch);
     if (key === 'net') netCtx = ctx; else chartCtx = ctx;
