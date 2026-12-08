@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Auto che imparano a guidare | Davide Basili</title>
+<meta name="description" content="Una popolazione di auto con sensori e una piccola rete neurale impara a guidare su una pista generata a caso, per selezione naturale. JavaScript puro, nessuna libreria.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232c2b29'/%3E%3Crect x='9' y='12' width='14' height='8' rx='2' fill='%23ff6b1a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="top">
+  <a class="brand" href="https://davidebasili.github.io">Davide Basili</a>
+  <a class="nav-link" href="https://github.com/davidebasili/self-driving-cars" target="_blank" rel="noopener">Codice su GitHub</a>
+</nav>
+
+<header class="hero">
+  <p class="kicker">Neuroevoluzione in JavaScript puro</p>
+  <h1>Auto che imparano a guidare da sole</h1>
+  <p class="lead">Nessuno spiega alle auto come si guida. Ognuna ha sette sensori e una piccola rete neurale con pesi casuali. Quelle che arrivano più lontano vengono copiate, con piccole modifiche, nella generazione successiva. Dopo qualche generazione completano il giro senza toccare i muri.</p>
+</header>
+
+<main class="layout">
+  <section class="stage card" aria-label="Simulazione">
+    <div class="stage-head">
+      <div class="gen">
+        <span class="gen-label">Generazione</span>
+        <span class="gen-num mono" id="gen">1</span>
+      </div>
+      <div class="timer" aria-hidden="true"><span id="timer-bar"></span></div>
+      <span class="mono small dim" id="timer-text">0 / 30 s</span>
+    </div>
+
+    <div class="canvas-wrap" id="canvas-wrap">
+      <canvas id="world" aria-label="Pista vista dall'alto con le auto in movimento"></canvas>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl-group">
+        <button class="btn primary" id="play" type="button">Pausa</button>
+        <div class="seg" role="group" aria-label="Velocità della simulazione">
+          <button type="button" data-speed="1" class="active">1x</button>
+          <button type="button" data-speed="3">3x</button>
+          <button type="button" data-speed="10">10x</button>
+          <button type="button" data-speed="30">30x</button>
+        </div>
+        <button class="btn" id="skip" type="button" title="Calcola subito il resto della generazione">Fine generazione</button>
+      </div>
+      <div class="ctrl-group">
+        <button class="btn" id="new-track" type="button" title="Stesse auto, pista nuova">Nuova pista</button>
+        <button class="btn ghost" id="reset" type="button">Ricomincia da zero</button>
+      </div>
+    </div>
+
+    <ul class="legend" aria-label="Legenda">
+      <li><span class="sw sw-leader"></span>Auto in testa, con i suoi sensori</li>
+      <li><span class="sw sw-car"></span>Altre auto ancora in gara</li>
+      <li><span class="sw sw-dead"></span>Eliminate: hanno toccato il muro o si sono fermate</li>
+      <li><span class="sw sw-ray"></span>Raggio del sensore: giallo se il muro è lontano, rosso se è vicino</li>
+      <li><span class="sw sw-trail"></span>Percorso recente dell'auto in testa</li>
+    </ul>
+  </section>
+
+  <aside class="side">
+    <section class="card stats" aria-label="Statistiche">
+      <div class="stat"><span class="stat-k">In gara</span><span class="stat-v mono" id="alive">0</span></div>
+      <div class="stat"><span class="stat-k">Giri dell'auto in testa</span><span class="stat-v mono" id="leader-laps">0</span></div>
+      <div class="stat"><span class="stat-k">Record</span><span class="stat-v mono" id="record">0</span></div>
+      <div class="stat"><span class="stat-k">Primo giro completo</span><span class="stat-v mono" id="first-lap">non ancora</span></div>
+    </section>
+
+    <section class="card" aria-labelledby="net-title">
+      <h2 id="net-title">Il cervello dell'auto in testa</h2>
+      <p class="hint">A sinistra i sensori, a destra i comandi. Arancio = valore positivo, blu = negativo. Lo spessore delle linee è la forza del collegamento.</p>
+      <div class="net-wrap"><canvas id="net" aria-label="Rete neurale dell'auto in testa"></canvas></div>
+    </section>
+
+    <section class="card" aria-labelledby="chart-title">
+      <h2 id="chart-title">Progressi per generazione</h2>
+      <p class="hint"><span class="key key-best"></span>migliore <span class="key key-avg"></span>media della popolazione. Asse verticale in giri di pista.</p>
+      <div class="chart-wrap"><canvas id="chart" aria-label="Grafico della distanza percorsa per generazione"></canvas></div>
+    </section>
+
+    <details class="card params">
+      <summary>Parametri</summary>
+      <label class="row">Auto per generazione
+        <select id="opt-size">
+          <option value="60">60</option>
+          <option value="120" selected>120</option>
+          <option value="200">200</option>
+          <option value="300">300</option>
+        </select>
+      </label>
+      <label class="row">Neuroni nascosti
+        <select id="opt-hidden">
+          <option value="4">4</option>
+          <option value="6">6</option>
+          <option value="8" selected>8</option>
+          <option value="12">12</option>
+        </select>
+      </label>
+      <label class="row">Intensità mutazione <span class="mono" id="mut-val">0,25</span>
+        <input type="range" id="opt-mutation" min="0.05" max="0.8" step="0.05" value="0.25">
+      </label>
+      <label class="row check"><input type="checkbox" id="opt-spread" checked> Partenze sparse lungo la pista</label>
+      <label class="row check"><input type="checkbox" id="opt-sensors"> Mostra i sensori di tutte le auto</label>
+      <p class="hint">Numero di auto, neuroni e partenze si applicano quando ricominci da zero. La mutazione vale dalla generazione successiva.</p>
+    </details>
+  </aside>
+</main>
+
+<section class="how">
+  <h2>Come funziona</h2>
+  <ol class="steps">
+    <li>
+      <h3>Sensori</h3>
+      <p>Ogni auto lancia sette raggi, da tutta sinistra a tutta destra, e misura a che distanza incontrano il muro. Insieme alla velocità sono le uniche informazioni che ha.</p>
+    </li>
+    <li>
+      <h3>Rete neurale</h3>
+      <p>Otto valori in ingresso, otto neuroni nascosti, due uscite: quanto sterzare e quanto accelerare o frenare. All'inizio i pesi sono casuali, quindi la guida è casuale.</p>
+    </li>
+    <li>
+      <h3>Punteggio</h3>
+      <p>Il punteggio è la distanza percorsa lungo la pista. Chi tocca il muro si ferma lì, chi resta tre secondi senza avanzare viene eliminato, così nessuno blocca la generazione.</p>
+    </li>
+    <li>
+      <h3>Evoluzione</h3>
+      <p>Il 10% migliore passa invariato. Tutte le altre auto sono copie dei migliori con piccole modifiche casuali ai pesi. Nessun gradiente, nessuna backpropagation: solo selezione.</p>
+    </li>
+  </ol>
+  <p class="note">Ogni generazione parte da punti diversi della pista, così le auto imparano tutte le curve e non solo la prima. Con <strong>Nuova pista</strong> le stesse auto affrontano un tracciato mai visto: se continuano a girare, hanno imparato a guidare e non a memorizzare un percorso.</p>
+</section>
+
+<footer>
+  <p>Progetto di <a href="https://davidebasili.github.io">Davide Basili</a>. HTML, CSS e JavaScript senza librerie. Ispirato al corso Self-Driving Car di freeCodeCamp.</p>
+</footer>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
